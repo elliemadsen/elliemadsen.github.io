@@ -154,7 +154,10 @@ function renderProjects() {
   filtered.forEach(p => {
     const div = document.createElement("div");
     div.className = p.wide ? "project project-wide" : "project";
-    const cover = p.wide && p.wideCover ? p.wideCover : p.cover;
+    // "thumb" (optional): a grid-only version of the cover, e.g. with
+    // heavier lines so fine line art still reads at tile size. The project
+    // page keeps using the full "cover".
+    const cover = p.wide && p.wideCover ? p.wideCover : p.thumb || p.cover;
     // Spinning atlas carousel (three.js) — disabled, reverted to the plain
     // static cover image. Code kept intact; uncomment to re-enable.
     // const media = p.wide && p.atlasPages
@@ -170,7 +173,6 @@ function renderProjects() {
       </div>
       <div class="project-meta">
         <div>${p.title}</div>
-        <div class="subtitle">${p.category.join(", ")}</div>
       </div>
       <div class="project-hover-tile"></div>
     `;

@@ -28,17 +28,23 @@
      came out smaller than iPad Mini's despite the wider screen (128px vs.
      135px). Raising the floor enough to keep that extra column from fitting
      fixed those two without changing iPad Mini (still 135px) or any
-     landscape width (already at or near the 180px cap). */
-  --tile-min: clamp(130px, 27cqw, 180px);
+     landscape width (already at or near the 180px cap).
+     Since changed to clamp(130px, 20cqw, 190px): 3 across in the default
+     Projects column (below ~130px, multi-line captions crowd the images
+     out); 4 across from ~600px wide; 5 only once the column is ~1030px
+     wide (the 190px cap is what sets that). Never more than 5 — see
+     --max-cols on .grid. */
+  --tile-min: clamp(130px, 20cqw, 190px);
+  --max-cols: 5;
   --tile-aspect: 1.15 / 1; /* tile width:height — >1 means shorter than wide; the image shrinks to fit whatever height is left after the caption */
-  --grid-lines: 1; /* 0 = off, 1 = on — thin line centered in the margin between tiles */
-  --grid-line-color: rgb(155, 155, 155); /* color of that grid line */
+  --grid-lines: 0; /* 0 = off, 1 = on — thin line centered in the margin between tiles */
+  --grid-line-color: rgb(205, 205, 205); /* color of that grid line — lighter reads as thinner, since the width below is already at the 1-device-pixel floor */
   --grid-line-width: 0.1px;
   --project-hover-mode: 1; /* 0 = invert only the thumbnail on hover; 1 = invert the whole tile, incl. margins out to the grid lines */
 }
 
 body {
-  background: #eaeaea;
+  background: white; /* the margin framing the page */
   color: black;
   font-family: "Roboto", sans-serif;
   font-weight:240;
@@ -78,6 +84,21 @@ a {
   display: block;
 }
 
+#custom-cursor .cursor-resize {
+  display: none;
+  position: absolute;
+  left: -18px;
+  top: -18px;
+}
+
+#custom-cursor.resize .cursor-arrow {
+  display: none;
+}
+
+#custom-cursor.resize .cursor-resize {
+  display: block;
+}
+
 /* Hover: invert so links/tiles read clearly under the inverting cursor.
    --project-hover-mode picks which of the two overlays below is active. */
 @media (pointer: fine) {
@@ -97,7 +118,7 @@ a {
 
 /* Outer container */
 .outer {
-  /* equal inset on all sides (adjust --outer-gap as needed) */
+  /* equal inset on all sides — the black page margin shows around it */
   position: absolute;
   inset: 2.5vh;
   border: 1px solid black;
@@ -114,8 +135,10 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1rem;
-  font-size: 0.9rem;
+  padding: 1rem 1.6rem;
+  /* --text-scale grows above 1 as a text column is dragged wide (set by
+     columns.js); every font size in the text columns is multiplied by it. */
+  font-size: calc(0.9rem * var(--text-scale, 1));
   overflow-wrap: break-word;
   /* .outer clips overflow, so without this, content taller than the
      sidebar (e.g. the bio growing) would be silently cut off with no way
@@ -149,6 +172,109 @@ a {
   overflow-x: hidden;
 }
 
+/* Column drag handles (added by columns.js) — zero-width flex items sitting
+   on each border, with a wider invisible grab area centered on the line. */
+.resizer {
+  position: relative;
+  flex: 0 0 0;
+  z-index: 10;
+  touch-action: none;
+}
+
+.resizer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  width: 10px;
+  /* No native cursor here: the custom one (cursor.js) switches to its own
+     resize symbol instead. ("* { cursor: none }" above doesn't reach
+     pseudo-elements, so this has to be said explicitly.) */
+  cursor: none;
+}
+
+/* Touch/pen devices have no custom cursor, so give them the native one. */
+@media not (pointer: fine) {
+  .resizer::before {
+    cursor: col-resize;
+  }
+}
+
+/* While dragging: no text selection, and no hover effects flickering on
+   whatever the pointer passes over. */
+body.col-resizing {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body.col-resizing .outer > :not(.resizer) {
+  pointer-events: none;
+}
+
+/* Closed column: everything but its tab is hidden, and the tab fills it,
+   with the column's name running vertically. */
+.column-tab {
+  display: none;
+}
+
+.outer > .collapsed {
+  padding: 0;
+  overflow: hidden;
+}
+
+.outer > .collapsed > :not(.column-tab) {
+  display: none;
+}
+
+.outer > .collapsed > .column-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  /* The column is itself a flex column, so grow to its full height this
+     way — height:100% doesn't reliably resolve here. */
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 1rem 0;
+  border: none;
+  background: black;
+  color: white;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.column-tab span {
+  writing-mode: vertical-rl;
+}
+
+/* Two closed columns side by side: their shared border would be black on
+   black and they'd read as one block — make it a white divider instead. */
+.outer > .collapsed + .resizer + .collapsed {
+  border-left-color: white;
+}
+
+.outer > .collapsed:has(+ .resizer + .collapsed) {
+  border-right-color: white;
+}
+
+/* A tab with several names (e.g. Education, Experience, ...) spreads them
+   down its full height — first name at the very top, last at the very
+   bottom, the rest evenly in between. */
+.outer > .collapsed > .column-tab.multi {
+  justify-content: space-between;
+}
+
+@media (pointer: fine) {
+  .outer > .collapsed > .column-tab:hover {
+    background: white;
+    color: black;
+  }
+}
+
 /* Right sidebar ("Previously") */
 .sidebar.previously {
   border-right: none;
@@ -167,18 +293,58 @@ a {
 }
 
 .update-date {
-  font-size: 0.7rem;
+  text-align: right;
+  font-size: calc(0.7rem * var(--text-scale, 1));
   margin-bottom: 0.25rem;
 }
 
 .section-title {
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--text-scale, 1));
   margin-bottom: 0.75rem;
-  font-weight: 400;
+  font-weight: 500;
 }
+
+/* Extra room above each heading after the first in the right column
+   (Experience, Writing, Speaking). */
+.previously-top > .section-title:not(:first-child) {
+  margin-top: 1.25rem;
+}
+
+/* Left column (intro, bio, contact): justified, with hyphenation so the
+   justified lines don't open up big gaps between words. Relies on
+   <html lang="en"> for the hyphenation dictionary. */
+.sidebar-top,
+.sidebar-bottom {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 .about-me {
-    font-size: 1.5rem;
-    font-weight: 400;
+    /* Own, faster-growing scale than the rest of the text (columns.js). */
+    font-size: calc(1.5rem * var(--headline-scale, 1));
+    font-weight: 450;
+    /* Opts out of the left column's justify + hyphenation above — too few
+       big words per line, so it left wide gaps. */
+    text-align: left;
+    hyphens: manual;
+    -webkit-hyphens: manual;
+}
+
+@media (min-width: 601px) {
+  /* Default widths: About 20%, the two right columns 21% each,
+     Projects takes the rest (38%). (Dragging overrides
+     these — see columns.js.) */
+  .sidebar.updates,
+  .sidebar.previously {
+    width: 21%;
+  }
+
+  /* Lines up with the tiles' captions (grid padding + caption padding)
+     and with the Updates heading next to it. */
+  .projects-title {
+    padding: 1rem calc(var(--grid-padding) + 0.6rem) 0;
+  }
 }
 
 /* Filters */
@@ -213,10 +379,27 @@ a {
      The actual visual tile-size cap is applied on .project itself instead,
      via --tile-max + margin:auto, so a track can be wider than a tile on
      very wide screens without stretching the tile itself. */
-  grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr));
+  /* The max() caps the column count at --max-cols: a track can never be
+     narrower than 1/max-cols of the row, so one more column never fits. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      max(
+        var(--tile-min),
+        (100% - (var(--max-cols) - 1) * var(--grid-gap-x)) / var(--max-cols)
+      ),
+      1fr
+    )
+  );
   column-gap: var(--grid-gap-x);
   row-gap: var(--grid-gap-y);
   padding: var(--grid-padding);
+  /* Faint line across the top of the grid, matching the one each tile
+     draws below itself (.project::before). The top padding is half a row
+     gap so it sits the same distance above the first row as those lines
+     sit below each row — and exactly where the vertical lines start. */
+  padding-top: calc(var(--grid-gap-y) / 2);
+  border-top: calc(var(--grid-lines) * var(--grid-line-width)) solid var(--grid-line-color);
   /* Edge tiles' grid-line/hover-tile overshoot (half the gap, so lines meet
      mid-gutter) can poke past --grid-padding at the grid's own bounds —
      .content clips that horizontally so it doesn't cause a phantom
@@ -341,7 +524,7 @@ a {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 0.1rem 0.6rem 0.4rem;
+  padding: 0.4rem 0.9rem 0.5rem;
 }
 
 .project img {
@@ -382,13 +565,17 @@ a {
 .project-meta {
   flex: 0 0 auto;
   padding: 0.35rem 0.6rem;
-  text-align: left;
-  font-size: 0.9rem;
-}
-
-/* category */
-.project-meta .subtitle {
-  font-size: 0.65rem;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  /* Always three lines tall, with the title centered in it vertically —
+     so a one-line title sits on the middle line, level with the middle
+     line of a three-line title next to it, and every tile's image area is
+     the same height. */
+  height: calc(3 * 1.2em + 0.7rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* project closeup sidebar */
@@ -476,7 +663,6 @@ h4 { /* subtitles on project pages */
    (see index.html) — irrelevant on desktop, where the grid already shows
    everything and has no separate heading of its own. Also mobile-only:
    project.html's "back to projects" link (see below). */
-.mobile-projects-title,
 .mobile-contact,
 .see-more-btn,
 .back-link {
@@ -491,6 +677,11 @@ h4 { /* subtitles on project pages */
 @media (min-width: 601px) and (max-width: 1024px) {
   .sidebar {
     width: 22%;
+  }
+
+  .sidebar.updates,
+  .sidebar.previously {
+    width: 20%;
   }
 }
 
@@ -517,6 +708,7 @@ h4 { /* subtitles on project pages */
      nothing left to hide behind a toggle. */
   .sidebar {
     width: 100%;
+    padding: 1rem; /* desktop's wider side margins are too much at phone width */
     border-right: none;
     border-left: none;
     border-bottom: 1px solid black;
@@ -590,25 +782,25 @@ h4 { /* subtitles on project pages */
     overflow-y: visible;
   }
 
-  .mobile-projects-title {
-    display: block;
+  .projects-title {
     padding: 1rem 1rem 0;
   }
 
-  /* Only the atlas tile shows by default; the rest of the grid stays
-     collapsed until "See more" is tapped (see script.js). */
-  .grid .project:not(.project-wide) {
+  /* Columns stack on mobile — no resizing or closing (see columns.js). */
+  .resizer {
     display: none;
   }
 
-  .grid.expanded .project:not(.project-wide) {
-    display: flex;
+  /* Just the first row (2 tiles) shows by default; the rest of the grid
+     stays collapsed until "See more" is tapped (see script.js). Two
+     columns throughout, rather than what --tile-min alone would give at
+     phone widths. */
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  /* Two columns once expanded, rather than the single column --tile-min
-     (180px) would otherwise force at phone widths. */
-  .grid.expanded {
-    grid-template-columns: repeat(2, 1fr);
+  .grid:not(.expanded) .project:nth-child(n + 3) {
+    display: none;
   }
 
   /* border-bottom (not -top): this sits right after the atlas tile, still
@@ -645,11 +837,10 @@ h4 { /* subtitles on project pages */
     border-bottom: none;
   }
 
-  /* The atlas tile is itself a .project, so it carries the grid's usual
-     trailing grid-line (.project::before) along its own bottom edge — right
-     above "See more". Wanted once other tiles are showing below it (reads
-     as a row divider) but not while it's the only tile in the grid. */
-  .grid:not(.expanded) .project-wide::before {
+  /* Each tile carries a grid-line (.project::before) along its bottom
+     edge — right above "See more" while only the first row shows. Wanted
+     once more rows are showing (reads as a row divider), but not then. */
+  .grid:not(.expanded) .project::before {
     display: none;
   }
 

@@ -16,22 +16,23 @@
   <body>
     <div class="outer">
       <!-- Left column -->
-      <aside class="sidebar">
+      <aside class="sidebar" data-label="About">
         <div class="sidebar-top">
           <p class="about-me">
-            Ellie Madsen is a NYC-based researcher, engineer, and designer
-            working at the intersection of media, computation, and the
-            environment.
+            Ellie Madsen is a researcher, engineer, and designer working at the
+            intersection of media, computation, and the environment in NYC.
           </p>
           <p class="bio">
             <br />
             Her research practice questions the spatial, aesthetic, and
-            epistemic conditions of digital Earth representations, from
-            geographic information systems to remote sensing technologies. She
-            is interested in how computational infrastructures mediate physical
-            and digital environments. Her research methods include environmental
-            analysis, computational design, mapping, modeling, writing, data
-            visualization, software engineering, and web development.
+            epistemic conditions of environmental media, including maps, models,
+            images, and algorithms. She is interested in how computational
+            infrastructures mediate physical and digital space. Her research
+            methods include environmental analysis, computational design,
+            critical cartography, writing, data visualization, software
+            engineering, web development, and book arts. Ellie has worked for
+            institutions across academia, design, climate, and technology.
+
             <!-- <br /><br />
             Ellie holds degrees in Computer Science and Environmental Studies
             from
@@ -77,11 +78,9 @@
       </aside>
 
       <!-- Middle column -->
-      <main class="content">
+      <main class="content" data-label="Projects">
         <!-- <div id="filters" class="filters"></div> -->
-        <!-- Mobile only (see style.css) — desktop's "Projects" heading is
-             implicit in the grid itself, so this stays hidden there. -->
-        <p class="section-title mobile-projects-title">Projects</p>
+        <p class="section-title projects-title">Projects</p>
         <div id="projects" class="grid"></div>
         <button type="button" class="see-more-btn" id="seeMoreBtn">
           See more
@@ -89,7 +88,7 @@
       </main>
 
       <!-- Updates column (filled from updates.json, see scripts/script.js) -->
-      <aside class="sidebar updates">
+      <aside class="sidebar updates" data-label="Updates">
         <div>
           <p class="section-title">Updates</p>
           <div id="updates"></div>
@@ -105,7 +104,10 @@
       </aside>
 
       <!-- Right column -->
-      <aside class="sidebar previously">
+      <aside
+        class="sidebar previously"
+        data-label="Education / Experience / Writing / Speaking"
+      >
         <div class="previously-top">
           <p class="section-title">Education</p>
           <p>
@@ -269,6 +271,7 @@
 
     <script src="scripts/cursor.js"></script>
     <script src="scripts/script.js"></script>
+    <script src="scripts/columns.js"></script>
     <!-- Spinning atlas carousel (three.js) — disabled, see scripts/script.js.
     <script type="module" src="scripts/atlas-scroll.js"></script>
     -->

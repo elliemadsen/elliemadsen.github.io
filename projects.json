@@ -4,7 +4,7 @@
     "title": "Embedding Earth: A Critical Atlas of Planetary Computation",
     "year": "2026",
     "cover": "image/embeddingearth/sat-globe.png",
-    "wide": true,
+    "wide": false,
     "wideCover": "Atlas/Grid/grid_3Hx11W.png",
     "atlasPages": [
       "image/atlas-pages/atlas-24.jpg",
@@ -40,7 +40,7 @@
   },
   {
     "id": "watershed",
-    "title": "Watershed Visualization",
+    "title": "Climate Impacts of the NYC Watershed",
     "year": "2026",
     "cover": "image/watershed/watershed_wireframe1.png",
     "category": ["GIS", "Web", "Graphics"],
@@ -49,10 +49,23 @@
     "link": "https://elliemadsen.net/ccsr-watershed-gis/"
   },
   {
+    "id": "weather-commons",
+    "title": "Weather Commons: Asymetric Atmosphere",
+    "year": "2026",
+    "cover": "image/weather-commons/image-5.png",
+    "thumb": "image/weather-commons/image-5-thumb.png",
+    "category": ["GIS"],
+    "tools": [],
+    "github": "https://github.com/elliemadsen/weather-commons",
+    "link": "https://elliemadsen.net/weather-commons/05-asymmetric-atmosphere/?exp=R1R2R3&var=PRECT",
+    "open_link": true
+  },
+  {
     "id": "ascii-world",
     "title": "ASCII Worlding",
     "year": "2025",
     "cover": "image/ascii/ascii.png",
+    "thumb": "image/ascii/ascii-thumb.png",
     "category": ["Web", "Graphics"],
     "tools": ["Three.js", "JavaScript"],
     "github": "https://github.com/elliemadsen/ascii-world",
@@ -74,6 +87,7 @@
     "title": "Reading the Hypercity",
     "year": "2026",
     "cover": "image/hypercity/hypercity.png",
+    "thumb": "image/hypercity/hypercity-thumb.png",
     "category": ["Writing", "Web"],
     "tools": [],
     "github": "https://github.com/elliemadsen/hypercity",
@@ -85,6 +99,7 @@
     "title": "Wikime",
     "year": "2026",
     "cover": "image/wikime/wikime.png",
+    "thumb": "image/wikime/wikime-thumb.png",
     "category": ["Web"],
     "tools": [],
     "github": "https://github.com/elliemadsen/wikime",
